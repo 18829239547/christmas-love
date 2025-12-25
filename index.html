@@ -9,34 +9,45 @@
 body {
     margin: 0;
     height: 100vh;
-    background: radial-gradient(circle at top, #1b3b6f, #081a33);
+    background: linear-gradient(#0b1d3a, #020b1a);
     overflow: hidden;
     font-family: "Microsoft YaHei", sans-serif;
     color: white;
     text-align: center;
 }
 
+/* 星空 */
+.star {
+    position: fixed;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.8;
+}
+
+/* 标题 */
 h1 {
-    margin-top: 22vh;
+    margin-top: 18vh;
     font-size: 2.6em;
-    animation: glow 2s infinite alternate;
+    z-index: 10;
+    position: relative;
+    text-shadow: 0 0 20px rgba(255,255,255,.6);
 }
 
 .sub {
     font-size: 1.4em;
-    margin-top: 10px;
     color: #ffccd5;
 }
 
 .quote {
-    margin-top: 18px;
+    margin-top: 12px;
     font-size: 1.05em;
     opacity: 0.9;
     line-height: 1.6;
 }
 
+/* 按钮 */
 button {
-    margin-top: 40px;
+    margin-top: 35px;
     padding: 15px 36px;
     font-size: 1.1em;
     border: none;
@@ -44,21 +55,56 @@ button {
     background: #ff4d6d;
     color: white;
     box-shadow: 0 6px 18px rgba(255,77,109,.6);
+    position: relative;
+    z-index: 9999;
 }
 
-@keyframes glow {
-    from { text-shadow: 0 0 10px #ffccd5; }
-    to { text-shadow: 0 0 30px #ffffff; }
-}
-
-.snow, .heart, .firework {
+/* 圣诞老人 + 驯鹿 */
+#santa {
     position: fixed;
+    top: 80px;
+    left: -300px;
+    font-size: 3em;
+    animation: fly 15s linear infinite;
+}
+
+@keyframes fly {
+    0% { transform: translateX(-300px); }
+    100% { transform: translateX(120vw); }
+}
+
+/* 雪花 */
+.snow {
+    position: fixed;
+    top: -10px;
     pointer-events: none;
+}
+
+/* 爱心 */
+.heart {
+    position: fixed;
+    font-size: 20px;
+    pointer-events: none;
+    animation: rise 4s linear;
+}
+
+@keyframes rise {
+    from { transform: translateY(100vh); opacity: 1; }
+    to { transform: translateY(-20vh); opacity: 0; }
+}
+
+/* 烟花文字 */
+#message {
+    margin-top: 25px;
+    font-size: 1.2em;
+    min-height: 3em;
 }
 </style>
 </head>
 
 <body>
+
+<div id="santa">🦌🦌🎅🎄</div>
 
 <h1>🎄 何妞妞，圣诞快乐 🎄</h1>
 <div class="sub">i ❤️ u</div>
@@ -68,38 +114,80 @@ button {
 所以今天特别一点。
 </div>
 
-<button onclick="surprise()">🎁 点我</button>
+<button onclick="startSurprise()">🎁 点我拆礼物</button>
 
-<!-- 背景音乐 -->
+<div id="message"></div>
+
 <audio id="music" loop autoplay>
-  <source src="https://cdn.pixabay.com/audio/2022/12/22/audio_8c0d9bb3c6.mp3" type="audio/mpeg">
+  <source src="https://cdn.pixabay.com/audio/2022/12/22/audio_8c0d9bb3c6.mp3">
 </audio>
 
 <script>
-// 微信自动播放兼容
+// 微信自动播放
 document.addEventListener("WeixinJSBridgeReady", function () {
     document.getElementById("music").play();
 }, false);
 
-// 雪花
-setInterval(() => {
-    const s = document.createElement("div");
-    s.className = "snow";
-    s.innerText = "❄";
-    s.style.left = Math.random()*100+"vw";
-    s.style.fontSize = 10+Math.random()*12+"px";
-    s.style.animation = "fall 5s linear";
-    document.body.appendChild(s);
-    setTimeout(()=>s.remove(),5000);
-}, 250);
+// 星空
+for(let i=0;i<80;i++){
+    const star=document.createElement("div");
+    star.className="star";
+    star.style.width=star.style.height=Math.random()*2+1+"px";
+    star.style.left=Math.random()*100+"vw";
+    star.style.top=Math.random()*100+"vh";
+    document.body.appendChild(star);
+}
 
-// 爱心
-function heart() {
-    const h = document.createElement("div");
-    h.className = "heart";
-    h.innerText = "❤️";
-    h.style.left = Math.random()*100+"vw";
-    h.style.top = "100vh";
-    h.style.fontSize = 14+Math.random()*20+"px";
-    h.style.transition = "all 4s linear";
-    do
+// 雪花
+setInterval(()=>{
+    const s=document.createElement("div");
+    s.className="snow";
+    s.innerText="❄";
+    s.style.left=Math.random()*100+"vw";
+    s.style.fontSize=10+Math.random()*14+"px";
+    s.style.animation="fall 6s linear";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),6000);
+},250);
+
+// 点击互动
+let clicked=false;
+function startSurprise(){
+    if(clicked){
+        spawnHearts();
+        return;
+    }
+    clicked=true;
+
+    // 停止圣诞老人
+    document.getElementById("santa").style.animationPlayState="paused";
+
+    // 打字祝福
+    const text="🎄 圣诞快乐，何妞妞。\n有你在的日子，我天天都有家务做，真好！";
+    let i=0;
+    const msg=document.getElementById("message");
+    msg.innerText="";
+    const timer=setInterval(()=>{
+        msg.innerText+=text[i++];
+        if(i>=text.length) clearInterval(timer);
+    },80);
+
+    spawnHearts();
+}
+
+// 爱心爆发
+function spawnHearts(){
+    for(let i=0;i<25;i++){
+        const h=document.createElement("div");
+        h.className="heart";
+        h.innerText="❤️";
+        h.style.left=Math.random()*100+"vw";
+        h.style.fontSize=14+Math.random()*24+"px";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),4000);
+    }
+}
+</script>
+
+</body>
+</html>
